@@ -1,262 +1,247 @@
-import 'dart:async'; // Thêm thư viện Timer
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
+import 'package:rin/src/core/constants/app_build_texts.dart';
+import 'package:rin/src/core/constants/app_colors.dart';
+import 'package:rin/src/features/home/presentation/widgets/banner_controller.dart';
 import 'package:rin/src/features/products/domain/product_model.dart';
+import 'package:rin/src/shared/favorite_button.dart';
 
-class HomeBanner extends StatefulWidget {
+class HomeBanner extends ConsumerStatefulWidget {
   final List<ProductModel> products;
-
   const HomeBanner({super.key, required this.products});
 
   @override
-  State<HomeBanner> createState() => _HomeBannerState();
+  ConsumerState<HomeBanner> createState() => _HomeBannerState();
 }
 
-class _HomeBannerState extends State<HomeBanner> {
-  // PageController để quản lý việc lướt
-  final PageController _pageController = PageController();
-  int _currentIndex = 0;
-  Timer? _timer; // Biến để giữ bộ đếm thời gian
+class _HomeBannerState extends ConsumerState<HomeBanner> {
+  final PageController _pageController = PageController(viewportFraction: 0.9);
 
   @override
   void initState() {
     super.initState();
-    // Kích hoạt tính năng tự động lướt khi widget được tạo
-    _startAutoSlide();
-  }
-
-  @override
-  void dispose() {
-    // Hủy bộ đếm khi widget bị tắt để tránh rò rỉ bộ nhớ
-    _timer?.cancel();
-    _pageController.dispose();
-    super.dispose();
-  }
-
-  // Hàm bắt đầu tự động lướt
-  void _startAutoSlide() {
-    // Cứ 3 giây thì chạy hàm bên trong 1 lần
-    _timer = Timer.periodic(const Duration(seconds: 3), (Timer timer) {
-      if (_currentIndex < widget.products.length - 1) {
-        // Nếu chưa đến trang cuối, thì tăng index lên 1
-        _currentIndex++;
-      } else {
-        // Nếu đã đến trang cuối, thì quay về trang đầu (index 0)
-        _currentIndex = 0;
-      }
-
-      // Bảo PageController lướt đến trang mới
-      if (_pageController.hasClients) {
-        _pageController.animateToPage(
-          _currentIndex,
-          duration: const Duration(
-            milliseconds: 500,
-          ), // Thời gian lướt (0.5 giây)
-          curve: Curves.easeInOut, // Hiệu ứng lướt mượt mà
-        );
-      }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(bannerProvider.notifier).init(widget.products.length);
     });
   }
 
   @override
+  void didUpdateWidget(HomeBanner oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Khi dữ liệu thay đổi (từ 0 -> 3 sản phẩm), cập nhật lại Controller
+    if (widget.products.length != oldWidget.products.length) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        ref.read(bannerProvider.notifier).init(widget.products.length);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final currentIndex = ref.watch(bannerProvider);
+    ref.listen<int>(bannerProvider, (previous, next) {
+      if (_pageController.hasClients && next != _pageController.page?.round()) {
+        _pageController.animateToPage(
+          next,
+          duration: const Duration(milliseconds: 600),
+          curve: Curves.easeOutCubic,
+        );
+      }
+    });
+
+    if (widget.products.isEmpty) {
+      return const SizedBox();
+    }
+
     return Column(
       children: [
-        // 1. Khu vực hiển thị Banner (PageView)
         SizedBox(
-          height: 380.h,
-          width: double.infinity,
-          // Dùng GestureDetector để khi người dùng chạm vào thì dừng tự động lướt
+          height: 300.h,
           child: GestureDetector(
-            onPanDown: (_) => _timer?.cancel(), // Chạm vào thì dừng
-            onPanCancel: () => _startAutoSlide(), // Bỏ tay ra thì chạy lại
-            onPanEnd: (_) => _startAutoSlide(), // Bỏ tay ra thì chạy lại
+            // cham vao dung timer
+            onPanDown: (_) => ref.read(bannerProvider.notifier).stopTimer(),
+            // chay lai timer
+            onPanCancel: () => ref.read(bannerProvider.notifier).startTimer(),
+            onPanEnd: (_) => ref.read(bannerProvider.notifier).startTimer(),
+
             child: PageView.builder(
               controller: _pageController,
               itemCount: widget.products.length,
               onPageChanged: (index) {
-                setState(() {
-                  _currentIndex = index;
-                });
+                ref.read(bannerProvider.notifier).updateIndex(index);
               },
               itemBuilder: (context, index) {
-                final product = widget.products[index];
-                return _buildBannerItem(product);
+                return _buildBannerItem(widget.products[index]);
               },
             ),
           ),
         ),
-
-        const SizedBox(height: 10),
-
-        // 2. Dấu chấm chỉ dẫn (Indicator)
+        SizedBox(height: 15),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(
-            widget.products.length,
-            (index) => AnimatedContainer(
-              // Dùng AnimatedContainer cho mượt
-              duration: const Duration(milliseconds: 300),
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              width: _currentIndex == index ? 20 : 8,
-              height: 8,
-              decoration: BoxDecoration(
-                color: _currentIndex == index ? Colors.black : Colors.grey[300],
-                borderRadius: BorderRadius.circular(4),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  // Widget thiết kế từng cái thẻ Banner (Giữ nguyên như cũ)
-  // Thay thế hàm _buildBannerItem cũ bằng hàm này
-  Widget _buildBannerItem(ProductModel product) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        // Xóa màu nền cứng đi, để ảnh làm nền chủ đạo
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: Stack(
-          fit: StackFit.expand, // Quan trọng: Để các lớp bung full khung
           children: [
-            // --- LỚP 1: ẢNH NỀN FULL (Tràn viền) ---
-            Image.network(
-              product.imageUrl,
-              fit: BoxFit.cover, // Ảnh phủ kín khung hình
-              errorBuilder: (_, __, ___) =>
-                  const Center(child: Icon(Icons.image)),
-            ),
-
-            // --- LỚP 2: GRADIENT MASK (Vị cứu tinh) ---
-            // Phủ một lớp màu trắng mờ từ trên xuống để làm nền cho chữ
-            Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.white.withOpacity(
-                      0.95,
-                    ), // Trên cùng trắng đục (để hiện chữ đen)
-                    Colors.white.withOpacity(0.7), // Giữa mờ dần
-                    Colors.transparent, // Dưới cùng trong suốt (để hiện ảnh)
-                  ],
-                  stops: const [0.0, 0.4, 1.0], // Chỉ phủ trắng 40% phía trên
-                ),
-              ),
-            ),
-
-            // --- LỚP 3: NỘI DUNG CHỮ (Giờ đã an toàn trên nền trắng) ---
-            Positioned(
-              left: 20.w,
-              top: 30.h,
-              right: 20.w, // Thêm right để giới hạn chiều ngang
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 8.w,
-                      vertical: 4.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.black,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      "NEW COLLECTION",
-                      style: TextStyle(
-                        fontSize: 10.sp,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 8.h),
-                  Text(
-                    product.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 24.sp,
-                      fontWeight: FontWeight.w900,
-                      color: Colors
-                          .black, // Chữ đen giờ đã nổi bần bật trên nền trắng mờ
-                      height: 1.1,
-                    ),
-                  ),
-                  SizedBox(height: 4.h),
-                  Text(
-                    NumberFormat.currency(
-                      locale: 'vi_VN',
-                      symbol: 'đ',
-                    ).format(product.price),
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.grey[800],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // --- LỚP 4: NÚT BẤM (Thiết kế lại cho gọn) ---
-            Positioned(
-              bottom: 20.h,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 24.w,
-                    vertical: 12.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.9), // Nút trắng hơi mờ
-                    borderRadius: BorderRadius.circular(30),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 10,
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min, // Nút co lại vừa nội dung
-                    children: [
-                      Text(
-                        "Mua Ngay",
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14.sp,
-                        ),
-                      ),
-                      SizedBox(width: 5.w),
-                      const Icon(Icons.arrow_forward, size: 16),
-                    ],
-                  ),
+            ...List.generate(
+              widget.products.length,
+              (index) => AnimatedContainer(
+                duration: const Duration(milliseconds: 3000),
+                margin: EdgeInsets.symmetric(horizontal: 4.w),
+                width: currentIndex == index ? 24 : 8,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: currentIndex == index
+                      ? AppColors.accentColor
+                      : AppColors.greyborder,
+                  borderRadius: BorderRadius.circular(3),
                 ),
               ),
             ),
           ],
         ),
-      ),
+      ],
     );
   }
+}
+
+Widget _buildBannerItem(ProductModel product) {
+  return Container(
+    margin: const EdgeInsets.symmetric(
+      horizontal: 8,
+    ), // Khoảng cách giữa các banner
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(30), // Bo góc lớn 30px giống mẫu
+      boxShadow: [
+        BoxShadow(
+          color: const Color(
+            0xFFD8869B,
+          ).withOpacity(0.2), // Bóng màu hồng đất nhạt
+          blurRadius: 15,
+          offset: const Offset(0, 8),
+        ),
+      ],
+    ),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(30),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // LỚP 1: ẢNH NỀN
+          Image.network(
+            product.imageUrl,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => Container(
+              color: AppColors.accentColor,
+              child: Center(
+                child: Icon(Icons.broken_image, color: AppColors.accentColor),
+              ),
+            ),
+          ),
+
+          // LỚP 2: GRADIENT ĐEN MỜ (Từ dưới lên)
+          // Giúp chữ trắng luôn đọc được dù ảnh nền màu gì
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.transparent,
+                  Colors.black.withOpacity(0.0),
+                  Colors.black.withOpacity(0.6), // Đen mờ ở đáy
+                ],
+                stops: const [0.0, 0.6, 1.0],
+              ),
+            ),
+          ),
+
+          // LỚP 3: ICON TRÁI TIM (Góc trên phải - Giống mẫu)
+          Positioned(
+            top: 20.h,
+            right: 20.w,
+            child: FavoriteButton(isFavorite: true),
+          ),
+
+          // LỚP 4: NỘI DUNG (Góc dưới trái)
+          Positioned(
+            bottom: 25.h,
+            left: 20.w,
+            right: 20.w,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10.w,
+                    vertical: 4.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.accentColor, // Màu hồng chủ đạo
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: "Rin".labelCustom(
+                    color: AppColors.background,
+                    size: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                SizedBox(height: 8.h),
+
+                // Tên sản phẩm (Font Serif có chân cho sang)
+                product.name.h2Custom(
+                  color: AppColors.background,
+                  maxLines: 1,
+                  size: 18.sp,
+                  overflow: TextOverflow.ellipsis,
+                  fontweight: FontWeight.bold,
+                  shadows: [
+                    Shadow(
+                      color: AppColors.textColor.withOpacity(0.3),
+                      offset: Offset(1, 1),
+                      blurRadius: 0,
+                    ),
+                  ],
+                ),
+
+                SizedBox(height: 4.h),
+
+                // Giá tiền & Nút Mua
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    NumberFormat.currency(locale: 'vi_VN', symbol: 'đ')
+                        .format(product.price)
+                        .labelCustom(color: AppColors.extraColor),
+
+                    // Nút tròn "Shop Now"
+                    Container(
+                      width: 45.w,
+                      height: 45.h,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.arrow_forward_rounded,
+                        color: AppColors.accentColor,
+                        size: 22.sp,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
