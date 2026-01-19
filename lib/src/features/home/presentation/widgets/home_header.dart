@@ -75,7 +75,7 @@ class HomeHeader extends StatelessWidget {
                         onPressed: () {},
                         icon: Icon(
                           Icons.shopping_cart,
-                          color: AppColors.textColor,
+                          color: AppColors.accentColor,
                         ),
                         padding: EdgeInsets.all(14.w),
                         style: IconButton.styleFrom(
@@ -114,7 +114,7 @@ class HomeHeader extends StatelessWidget {
                     ),
                     child: const Icon(
                       Icons.notifications,
-                      color: AppColors.textColor,
+                      color: AppColors.accentColor,
                     ),
                   ),
                   Positioned(

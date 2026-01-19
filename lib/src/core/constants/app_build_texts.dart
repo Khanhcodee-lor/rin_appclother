@@ -39,6 +39,7 @@ extension StringToText on String {
     TextOverflow? overflow,
     double? size,
     List<Shadow>? shadows,
+    FontWeight? fontweight,
   }) => _buildText(
     style: AppTextStyles.h2,
     color: color,
@@ -47,6 +48,7 @@ extension StringToText on String {
     overflow: overflow,
     fontSize: size,
     shadows: shadows,
+    fontWeight: fontweight,
   );
 
   // Title Custom

@@ -5,6 +5,7 @@ import 'package:rin/src/core/constants/app_colors.dart';
 class AppTextStyles {
   static final _mainFont = GoogleFonts.poppins; //Poppins
   static final _subFont = GoogleFonts.nunitoSans; //Nunito Sans
+  static final _vietFont = GoogleFonts.roboto;
 
   static TextStyle h1 = _mainFont(
     fontSize: 24,
@@ -12,9 +13,9 @@ class AppTextStyles {
     color: AppColors.textColor,
   );
 
-  static TextStyle h2 = _mainFont(
+  static TextStyle h2 = _vietFont(
     fontSize: 20,
-    fontWeight: FontWeight.bold,
+    fontWeight: FontWeight.w400,
     color: AppColors.textColor,
   );
 

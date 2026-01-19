@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rin/src/core/constants/app_build_texts.dart';
 import 'package:rin/src/core/constants/app_colors.dart';
@@ -86,8 +85,8 @@ class HomeSearchBar extends StatelessWidget {
             ),
 
             Container(
-              height: 60,
-              width: 60,
+              height: 70,
+              width: 80,
               decoration: const BoxDecoration(
                 color: AppColors.extraColor,
                 borderRadius: BorderRadius.only(
