@@ -224,7 +224,8 @@ ProductModel _$ProductModelFromJson(Map<String, dynamic> json) {
 mixin _$ProductModel {
   String get id => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
-  String get description => throw _privateConstructorUsedError; // giá bán
+  String get description => throw _privateConstructorUsedError;
+  int get quantity => throw _privateConstructorUsedError; // giá bán
   @StringToDoubleConverter()
   double get price => throw _privateConstructorUsedError; // giá gốc
   @StringToDoubleConverter()
@@ -274,6 +275,7 @@ abstract class $ProductModelCopyWith<$Res> {
     String id,
     String name,
     String description,
+    int quantity,
     @StringToDoubleConverter() double price,
     @StringToDoubleConverter() double? originalPrice,
     String imageUrl,
@@ -310,6 +312,7 @@ class _$ProductModelCopyWithImpl<$Res, $Val extends ProductModel>
     Object? id = null,
     Object? name = null,
     Object? description = null,
+    Object? quantity = null,
     Object? price = null,
     Object? originalPrice = freezed,
     Object? imageUrl = null,
@@ -340,6 +343,10 @@ class _$ProductModelCopyWithImpl<$Res, $Val extends ProductModel>
                 ? _value.description
                 : description // ignore: cast_nullable_to_non_nullable
                       as String,
+            quantity: null == quantity
+                ? _value.quantity
+                : quantity // ignore: cast_nullable_to_non_nullable
+                      as int,
             price: null == price
                 ? _value.price
                 : price // ignore: cast_nullable_to_non_nullable
@@ -419,6 +426,7 @@ abstract class _$$ProductModelImplCopyWith<$Res>
     String id,
     String name,
     String description,
+    int quantity,
     @StringToDoubleConverter() double price,
     @StringToDoubleConverter() double? originalPrice,
     String imageUrl,
@@ -454,6 +462,7 @@ class __$$ProductModelImplCopyWithImpl<$Res>
     Object? id = null,
     Object? name = null,
     Object? description = null,
+    Object? quantity = null,
     Object? price = null,
     Object? originalPrice = freezed,
     Object? imageUrl = null,
@@ -484,6 +493,10 @@ class __$$ProductModelImplCopyWithImpl<$Res>
             ? _value.description
             : description // ignore: cast_nullable_to_non_nullable
                   as String,
+        quantity: null == quantity
+            ? _value.quantity
+            : quantity // ignore: cast_nullable_to_non_nullable
+                  as int,
         price: null == price
             ? _value.price
             : price // ignore: cast_nullable_to_non_nullable
@@ -551,11 +564,12 @@ class __$$ProductModelImplCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$ProductModelImpl implements _ProductModel {
+class _$ProductModelImpl extends _ProductModel {
   const _$ProductModelImpl({
     required this.id,
     required this.name,
     required this.description,
+    this.quantity = 0,
     @StringToDoubleConverter() required this.price,
     @StringToDoubleConverter() this.originalPrice,
     this.imageUrl = '',
@@ -573,7 +587,8 @@ class _$ProductModelImpl implements _ProductModel {
     this.updatedAt,
   }) : _images = images,
        _colors = colors,
-       _sizeList = sizeList;
+       _sizeList = sizeList,
+       super._();
 
   factory _$ProductModelImpl.fromJson(Map<String, dynamic> json) =>
       _$$ProductModelImplFromJson(json);
@@ -584,6 +599,9 @@ class _$ProductModelImpl implements _ProductModel {
   final String name;
   @override
   final String description;
+  @override
+  @JsonKey()
+  final int quantity;
   // giá bán
   @override
   @StringToDoubleConverter()
@@ -668,7 +686,7 @@ class _$ProductModelImpl implements _ProductModel {
 
   @override
   String toString() {
-    return 'ProductModel(id: $id, name: $name, description: $description, price: $price, originalPrice: $originalPrice, imageUrl: $imageUrl, images: $images, status: $status, category: $category, subCategory: $subCategory, colors: $colors, sizeList: $sizeList, totalStock: $totalStock, sizeGuideUrl: $sizeGuideUrl, isBanner: $isBanner, isRecommended: $isRecommended, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'ProductModel(id: $id, name: $name, description: $description, quantity: $quantity, price: $price, originalPrice: $originalPrice, imageUrl: $imageUrl, images: $images, status: $status, category: $category, subCategory: $subCategory, colors: $colors, sizeList: $sizeList, totalStock: $totalStock, sizeGuideUrl: $sizeGuideUrl, isBanner: $isBanner, isRecommended: $isRecommended, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -680,6 +698,8 @@ class _$ProductModelImpl implements _ProductModel {
             (identical(other.name, name) || other.name == name) &&
             (identical(other.description, description) ||
                 other.description == description) &&
+            (identical(other.quantity, quantity) ||
+                other.quantity == quantity) &&
             (identical(other.price, price) || other.price == price) &&
             (identical(other.originalPrice, originalPrice) ||
                 other.originalPrice == originalPrice) &&
@@ -709,11 +729,12 @@ class _$ProductModelImpl implements _ProductModel {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     runtimeType,
     id,
     name,
     description,
+    quantity,
     price,
     originalPrice,
     imageUrl,
@@ -729,7 +750,7 @@ class _$ProductModelImpl implements _ProductModel {
     isRecommended,
     createdAt,
     updatedAt,
-  );
+  ]);
 
   /// Create a copy of ProductModel
   /// with the given fields replaced by the non-null parameter values.
@@ -745,11 +766,12 @@ class _$ProductModelImpl implements _ProductModel {
   }
 }
 
-abstract class _ProductModel implements ProductModel {
+abstract class _ProductModel extends ProductModel {
   const factory _ProductModel({
     required final String id,
     required final String name,
     required final String description,
+    final int quantity,
     @StringToDoubleConverter() required final double price,
     @StringToDoubleConverter() final double? originalPrice,
     final String imageUrl,
@@ -766,6 +788,7 @@ abstract class _ProductModel implements ProductModel {
     final DateTime? createdAt,
     final DateTime? updatedAt,
   }) = _$ProductModelImpl;
+  const _ProductModel._() : super._();
 
   factory _ProductModel.fromJson(Map<String, dynamic> json) =
       _$ProductModelImpl.fromJson;
@@ -775,7 +798,9 @@ abstract class _ProductModel implements ProductModel {
   @override
   String get name;
   @override
-  String get description; // giá bán
+  String get description;
+  @override
+  int get quantity; // giá bán
   @override
   @StringToDoubleConverter()
   double get price; // giá gốc

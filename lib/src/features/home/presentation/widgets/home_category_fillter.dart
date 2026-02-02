@@ -1,21 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rin/src/core/constants/app_build_texts.dart';
 import 'package:rin/src/core/constants/app_colors.dart';
 import 'package:rin/src/core/constants/category_data.dart';
 
-// 1. Giữ nguyên Provider
 final selectedCategoryProvider = StateProvider<String>((ref) => 'All');
 
-// 2. SỬA DÒNG NÀY: extends ConsumerStatefulWidget
 class HomeCategoryFilter extends ConsumerStatefulWidget {
   const HomeCategoryFilter({super.key});
 
   @override
-  // 3. SỬA DÒNG NÀY: Trả về ConsumerState
   ConsumerState<HomeCategoryFilter> createState() => _HomeCategoryFilterState();
 }
 
-// 4. SỬA DÒNG NÀY: extends ConsumerState (Không phải State thường)
 class _HomeCategoryFilterState extends ConsumerState<HomeCategoryFilter> {
   late final List<String> _categories;
 
@@ -53,13 +50,11 @@ class _HomeCategoryFilterState extends ConsumerState<HomeCategoryFilter> {
                 borderRadius: BorderRadius.circular(30),
               ),
               alignment: Alignment.center,
-              child: Text(
-                category == 'All' ? 'Tất cả' : category,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                  color: isSelected ? Colors.white : Colors.black87,
-                ),
+
+              child: (category == "All" ? "Tất cả" : category).h2Custom(
+                color: isSelected ? Colors.white : Colors.black87,
+                size: 10,
+                fontweight: isSelected ? FontWeight.bold : FontWeight.normal,
               ),
             ),
           );

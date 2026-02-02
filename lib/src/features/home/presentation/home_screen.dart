@@ -40,7 +40,7 @@ class HomeScreen extends ConsumerWidget {
                 padding: EdgeInsets.symmetric(horizontal: 24.h),
                 child: "Popular Collection".h1Custom(size: 22),
               ),
-              SizedBox(height: 20.h),
+              SizedBox(height: 10.h),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 24.h),
                 child: HomeCategoryFilter(),

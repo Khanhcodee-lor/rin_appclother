@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rin/src/core/constants/app_colors.dart';
 import 'package:rin/src/core/constants/app_text_styles.dart';
@@ -24,24 +25,20 @@ class ScaffoldWithNavbar extends StatelessWidget {
 
       // 2. Tạo khung chứa để làm thanh Nav nổi lên
       bottomNavigationBar: Container(
-        margin: const EdgeInsets.fromLTRB(
-          20,
-          0,
-          20,
-          20,
-        ), // Cách lề để tạo cảm giác treo lơ lửng
+        margin: EdgeInsets.fromLTRB(20.w, 0, 20.w, 20.h),
+        // Cách lề để tạo cảm giác treo lơ lửng
         decoration: BoxDecoration(
           color: Colors.transparent,
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.1), // Đổ bóng nhẹ
-              blurRadius: 20,
+              blurRadius: 20.r,
               offset: const Offset(0, 10),
             ),
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(30), // Bo tròn mạnh
+          borderRadius: BorderRadius.circular(30.r), // Bo tròn mạnh
           child: NavigationBarTheme(
             // 3. Gom toàn bộ style vào Theme để code gọn gàng, không lặp lại
             data: NavigationBarThemeData(
@@ -53,13 +50,13 @@ class ScaffoldWithNavbar extends StatelessWidget {
                 final baseStyle = AppTextStyles.h1;
                 if (states.contains(WidgetState.selected)) {
                   return baseStyle.copyWith(
-                    fontSize: 10,
+                    fontSize: 10.sp,
                     fontWeight: FontWeight.w400,
                     color: AppColors.accentColor,
                   );
                 }
                 return baseStyle.copyWith(
-                  fontSize: 10,
+                  fontSize: 10.sp,
                   fontWeight: FontWeight.w500,
                   color: AppColors.accentColor,
                 );
@@ -68,14 +65,17 @@ class ScaffoldWithNavbar extends StatelessWidget {
               // Style cho Icon
               iconTheme: WidgetStateProperty.resolveWith((states) {
                 if (states.contains(WidgetState.selected)) {
-                  return IconThemeData(size: 24, color: AppColors.accentColor);
+                  return IconThemeData(
+                    size: 24.sp,
+                    color: AppColors.accentColor,
+                  );
                 }
                 return const IconThemeData(size: 20, color: Colors.grey);
               }),
             ),
 
             child: NavigationBar(
-              height: 65,
+              height: 60.h,
               elevation: 0,
               selectedIndex: navigationShell.currentIndex,
               onDestinationSelected: _goBranch,
@@ -92,7 +92,7 @@ class ScaffoldWithNavbar extends StatelessWidget {
                 NavigationDestination(
                   icon: Icon(Icons.shopping_bag_outlined),
                   selectedIcon: Icon(Icons.shopping_bag_rounded),
-                  label: 'Cart',
+                  label: 'Collection',
                 ),
                 NavigationDestination(
                   icon: Icon(Icons.favorite_border_rounded),

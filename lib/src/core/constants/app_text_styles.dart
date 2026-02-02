@@ -21,7 +21,7 @@ class AppTextStyles {
 
   static TextStyle title = _mainFont(
     fontSize: 18,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.normal,
     color: AppColors.textColor,
   );
 

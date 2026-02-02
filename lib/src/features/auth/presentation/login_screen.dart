@@ -104,13 +104,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     height: 80.h,
                     width: 80.h,
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withOpacity(0.1),
+                      color: AppColors.blueText.withOpacity(0.1),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       Icons.shopping_bag_outlined,
                       size: 40.sp,
-                      color: AppColors.primary,
+                      color: AppColors.blueText,
                     ),
                   ),
                 ),
@@ -168,7 +168,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.primary),
+                      borderSide: const BorderSide(color: AppColors.blueText),
                     ),
                   ),
                 ),
@@ -212,7 +212,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.primary),
+                      borderSide: const BorderSide(color: AppColors.blueText),
                     ),
                   ),
                 ),
@@ -224,7 +224,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     onPressed: () {}, // TODO: Làm tính năng này sau
                     child: const Text(
                       "Forgot Password?",
-                      style: TextStyle(color: AppColors.primary),
+                      style: TextStyle(color: AppColors.blueText),
                     ),
                   ),
                 ),
@@ -249,7 +249,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             }
                           },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: AppColors.blueText,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),

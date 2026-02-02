@@ -9,7 +9,7 @@ class AppColors {
   static const Color textColor = Color(0xFF4A4A4A);
   static const Color greyborder = Color(0xFFE0E0E0);
 
-  static const Color primary = Color(0xFF2563EB); // Xanh dương (Brand color)
+  static const Color blueText = Color(0xFF1E88E5); // Xanh dương (Brand color)
   static const Color secondary = Color(0xFF1E293B); // Xanh đen (Text/Dark mode)
   static const Color background = Color(0xFFF8FAFC); // Màu nền xám nhẹ
 

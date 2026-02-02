@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rin/src/features/products/presentation/products_controller.dart';
 import 'product_card.dart';
 
@@ -62,10 +63,14 @@ class PopularProducts extends ConsumerWidget {
                   mainAxisSpacing: 15.h,
                 ),
                 itemBuilder: (context, index) {
+                  final product = filteredProducts[index];
                   return ProductCard(
                     product: filteredProducts[index],
                     onTap: () {
-                      // Chuyển trang chi tiết
+                      context.push(
+                        '/home/detail/${product.id}',
+                        extra: product,
+                      );
                     },
                   );
                 },
