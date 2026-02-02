@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rin/src/features/admin/dashboard/admin_dashboard_screen.dart';
 import 'package:rin/src/features/auth/presentation/login_screen.dart';
+import 'package:rin/src/features/cart/presentation/cart_screen.dart';
 import 'package:rin/src/features/home/presentation/home_screen.dart';
 import 'package:rin/src/features/home/presentation/placeholder_screens.dart';
 import 'package:rin/src/features/home/presentation/scaffold_with_navbar.dart';
+import 'package:rin/src/features/products/domain/product_model.dart';
+import 'package:rin/src/features/products/presentation/product_detail_screen.dart';
 
 // Import các màn hình thật của bạn sau này vào đây
 // Hiện tại dùng Placeholder để test luồng chạy
@@ -35,6 +38,21 @@ class AppRouter {
         builder: (context, state) => const AdminDashboardScreen(),
       ),
 
+      // Thanh toán
+      GoRoute(
+        path: '/payment',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) {
+          final double amount = (state.extra as double?) ?? 0.0;
+
+          return PaymentScreen(totalPrice: amount);
+        },
+      ),
+      GoRoute(
+        path: '/cart_push', // Đặt tên khác với '/cart' của Tab
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const CartScreen(),
+      ),
       // 3. Nhánh Client (CÓ THANH ĐIỀU HƯỚNG)
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -53,14 +71,20 @@ class AppRouter {
                   // Nó sẽ che lấp cả thanh Navbar (nếu muốn) hoặc nằm trong Navbar tùy cấu hình
                   GoRoute(
                     path: 'detail/:id',
-                    parentNavigatorKey:
-                        _rootNavigatorKey, // Thêm dòng này nếu muốn che lấp Navbar khi vào chi tiết
+                    parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) {
+                      // Lấy dữ liệu Product Model được truyền qua
+                      final product = state.extra as ProductModel?;
                       final id = state.pathParameters['id'];
-                      return Scaffold(
-                        appBar: AppBar(title: Text("Chi tiết $id")),
-                        body: Center(child: Text("Sản phẩm: $id")),
-                      );
+                      if (product == null) {
+                        return Scaffold(
+                          appBar: AppBar(),
+                          body: Center(
+                            child: Text("Không tìm thấy dữ liệu cho SP: $id"),
+                          ),
+                        );
+                      }
+                      return ProductDetailScreen(product: product);
                     },
                   ),
                 ],
@@ -73,8 +97,8 @@ class AppRouter {
             navigatorKey: _shellNavigatorCartKey,
             routes: [
               GoRoute(
-                path: '/cart',
-                builder: (context, state) => const CartScreen(),
+                path: '/colection',
+                builder: (context, state) => const CollectionScreen(),
               ),
             ],
           ),
@@ -102,6 +126,8 @@ class AppRouter {
           ),
         ],
       ),
+
+      // 4. Màn hình Checkout (FULL màn, không navbar)
     ],
   );
 }

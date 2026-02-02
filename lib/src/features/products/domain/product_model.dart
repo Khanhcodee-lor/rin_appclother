@@ -32,11 +32,13 @@ class ProductSize with _$ProductSize {
 // 2. Class Sản phẩm chính (Đã nâng cấp)
 @freezed
 class ProductModel with _$ProductModel {
+  const ProductModel._();
   const factory ProductModel({
     required String id,
     required String name,
     required String description,
 
+    @Default(0) int quantity,
     // giá bán
     @StringToDoubleConverter() required double price,
 
@@ -72,4 +74,20 @@ class ProductModel with _$ProductModel {
 
   factory ProductModel.fromJson(Map<String, dynamic> json) =>
       _$ProductModelFromJson(json);
+
+  int get actualStock {
+    // Nếu không có size -> Lấy số lượng chung
+    if (sizeList.isEmpty) return quantity;
+
+    // Nếu có size -> Cộng tổng cột 'stock' của các size lại
+    return sizeList.fold(0, (sum, item) => sum + item.stock);
+  }
+
+  // hàm tính discount
+  int get discountPercent {
+    if (originalPrice == null || originalPrice! <= 0) return 0;
+    if (price >= originalPrice!) return 0;
+    final percent = ((originalPrice! - price) / originalPrice!) * 100;
+    return percent.round();
+  }
 }

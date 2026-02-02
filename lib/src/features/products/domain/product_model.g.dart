@@ -26,6 +26,7 @@ _$ProductModelImpl _$$ProductModelImplFromJson(
   id: json['id'] as String,
   name: json['name'] as String,
   description: json['description'] as String,
+  quantity: (json['quantity'] as num?)?.toInt() ?? 0,
   price: const StringToDoubleConverter().fromJson(json['price']),
   originalPrice: const StringToDoubleConverter().fromJson(
     json['originalPrice'],
@@ -62,6 +63,7 @@ Map<String, dynamic> _$$ProductModelImplToJson(_$ProductModelImpl instance) =>
       'id': instance.id,
       'name': instance.name,
       'description': instance.description,
+      'quantity': instance.quantity,
       'price': const StringToDoubleConverter().toJson(instance.price),
       'originalPrice': _$JsonConverterToJson<dynamic, double>(
         instance.originalPrice,

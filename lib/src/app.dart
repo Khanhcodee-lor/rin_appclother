@@ -36,8 +36,8 @@ class MyApp extends ConsumerWidget {
 
             // Màu sắc chủ đạo (Lấy từ AppColors)
             colorScheme: ColorScheme.fromSeed(
-              seedColor: AppColors.primary,
-              primary: AppColors.primary,
+              seedColor: AppColors.blueText,
+              primary: AppColors.blueText,
               secondary: AppColors.secondary,
               surface: AppColors.white,
               // ignore: deprecated_member_use
@@ -69,7 +69,7 @@ class MyApp extends ConsumerWidget {
             // Style cho Button (Nút bấm chính)
             elevatedButtonTheme: ElevatedButtonThemeData(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: AppColors.blueText,
                 foregroundColor: Colors.white,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(
@@ -105,7 +105,7 @@ class MyApp extends ConsumerWidget {
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
                 borderSide: const BorderSide(
-                  color: AppColors.primary,
+                  color: AppColors.blueText,
                   width: 2,
                 ),
               ),
@@ -116,7 +116,7 @@ class MyApp extends ConsumerWidget {
               backgroundColor: Colors.white,
               elevation: 10,
               type: BottomNavigationBarType.fixed, // Cố định vị trí icon
-              selectedItemColor: AppColors.primary,
+              selectedItemColor: AppColors.blueText,
               unselectedItemColor: Colors.grey,
               selectedLabelStyle: TextStyle(
                 fontWeight: FontWeight.bold,

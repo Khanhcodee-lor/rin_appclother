@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rin/src/core/constants/app_colors.dart';
 import 'package:rin/src/core/constants/app_sizes.dart';
 
@@ -72,9 +74,11 @@ class HomeHeader extends StatelessWidget {
                       ),
                       SizedBox(width: 12.w),
                       IconButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          context.push("/cart_push");
+                        },
                         icon: Icon(
-                          Icons.shopping_cart,
+                          FontAwesomeIcons.bagShopping,
                           color: AppColors.accentColor,
                         ),
                         padding: EdgeInsets.all(14.w),
@@ -107,13 +111,13 @@ class HomeHeader extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: AppColors.background,
                       shape: BoxShape.circle,
-                      border: Border.all(
-                        color: AppColors.greyborder, // Màu viền xám
-                        width: 1.5, // Độ dày của viền
-                      ),
+                      // border: Border.all(
+                      //   color: AppColors.greyborder, // Màu viền xám
+                      //   width: 1.5, // Độ dày của viền
+                      // ),
                     ),
                     child: const Icon(
-                      Icons.notifications,
+                      FontAwesomeIcons.solidMessage,
                       color: AppColors.accentColor,
                     ),
                   ),

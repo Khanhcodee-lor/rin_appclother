@@ -59,7 +59,8 @@ extension StringToText on String {
     TextOverflow? overflow,
     double? size,
     List<Shadow>? shadows,
-    required FontWeight fontWeight,
+    required FontWeight fontweight,
+    TextDecoration? decoration,
   }) => _buildText(
     style: AppTextStyles.title,
     color: color,
@@ -68,6 +69,8 @@ extension StringToText on String {
     overflow: overflow,
     fontSize: size,
     shadows: shadows,
+    fontWeight: fontweight,
+    decoration: decoration,
   );
 
   // Body Custom (Thêm fontWeight vì body hay cần in đậm/nhạt)
@@ -79,6 +82,7 @@ extension StringToText on String {
     FontWeight? fontWeight,
     double? size,
     List<Shadow>? shadows,
+    TextDecoration? decoration,
   }) => _buildText(
     style: AppTextStyles.body,
     color: color,
@@ -88,6 +92,7 @@ extension StringToText on String {
     fontWeight: fontWeight,
     fontSize: size,
     shadows: shadows,
+    decoration: decoration,
   );
 
   // Label Custom
@@ -99,6 +104,8 @@ extension StringToText on String {
     FontWeight? fontWeight,
     double? size,
     List<Shadow>? shadows,
+    TextDecoration? decoration,
+    Color? decorationColor,
   }) => _buildText(
     style: AppTextStyles.label,
     color: color,
@@ -108,6 +115,8 @@ extension StringToText on String {
     fontWeight: fontWeight,
     fontSize: size,
     shadows: shadows,
+    decoration: decoration,
+    decorationColor: decorationColor,
   );
 
   // ==================== 3. HÀM DỰNG CHUNG (CORE) ====================
@@ -120,6 +129,8 @@ extension StringToText on String {
     FontWeight? fontWeight,
     double? fontSize, // Mới thêm
     List<Shadow>? shadows, // Mới thêm
+    TextDecoration? decoration,
+    Color? decorationColor,
   }) {
     return Text(
       this, // 'this' chính là chuỗi String
@@ -131,6 +142,8 @@ extension StringToText on String {
         fontWeight: fontWeight,
         fontSize: fontSize,
         shadows: shadows,
+        decoration: decoration,
+        decorationColor: decorationColor,
       ),
     );
   }
