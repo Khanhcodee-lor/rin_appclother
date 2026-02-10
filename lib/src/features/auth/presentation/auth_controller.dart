@@ -1,6 +1,3 @@
-//Viết Auth Controller (Riverpod Logic)
-//Đây là cầu nối giữa UI và Repository.
-
 import 'package:rin/src/features/auth/data/auth_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'auth_controller.g.dart';
@@ -21,6 +18,31 @@ class AuthController extends _$AuthController {
   }
 
   Future<void> logOut() async {
+    final authRepo = ref.read(authRepositoryProvider);
+    await authRepo.signOut();
+  }
+
+  Future<void> register({
+    required String email,
+    required String password,
+    required String name,
+    required String phone,
+  }) async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() async {
+      final authRepo = ref.read(authRepositoryProvider);
+      await authRepo.register(
+        email: email,
+        password: password,
+        name: name,
+        phone: phone,
+      );
+    });
+  }
+
+  //  ĐĂNG XUẤT
+  Future<void> signOut() async {
+    // Không cần set loading vì hành động này rất nhanh và thường chuyển màn hình ngay
     final authRepo = ref.read(authRepositoryProvider);
     await authRepo.signOut();
   }

@@ -13,6 +13,8 @@ _$UserModelImpl _$$UserModelImplFromJson(Map<String, dynamic> json) =>
       email: json['email'] as String,
       role: json['role'] as String? ?? 'customer',
       avatar: json['avatar'] as String?,
+      phone: json['phone'] as String? ?? '',
+      avatarUrl: json['avatarUrl'] as String? ?? '',
     );
 
 Map<String, dynamic> _$$UserModelImplToJson(_$UserModelImpl instance) =>
@@ -22,4 +24,6 @@ Map<String, dynamic> _$$UserModelImplToJson(_$UserModelImpl instance) =>
       'email': instance.email,
       'role': instance.role,
       'avatar': instance.avatar,
+      'phone': instance.phone,
+      'avatarUrl': instance.avatarUrl,
     };

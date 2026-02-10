@@ -8,7 +8,6 @@ import 'package:rin/src/core/constants/app_build_texts.dart';
 import 'package:rin/src/core/constants/app_colors.dart';
 import 'package:rin/src/features/cart/presentation/cart_controller.dart';
 import 'package:rin/src/features/cart/presentation/cart_item_widget.dart';
-import 'package:rin/src/features/cart/presentation/mock_cart_controller.dart';
 import 'package:rin/src/shared/custom_back_button.dart';
 
 class CartScreen extends ConsumerWidget {
@@ -27,7 +26,7 @@ class CartScreen extends ConsumerWidget {
         leadingWidth: 60.w,
 
         leading: CustomBackButton(),
-        title: "My Cart".h1Custom(size: 22.sp),
+        title: "My Cart".h1Custom(size: 20.sp),
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
@@ -57,23 +56,23 @@ class CartScreen extends ConsumerWidget {
                         item: item,
                         onIncrease: () {
                           ref
-                              .read(mockCartProvider.notifier)
-                              .addQuantity(item.id, 1);
+                              .read(cartControllerProvider.notifier)
+                              .updateQuantity(item.id, 1);
                         },
                         onDecrease: () {
                           ref
-                              .read(mockCartProvider.notifier)
-                              .addQuantity(item.id, -1);
+                              .read(cartControllerProvider.notifier)
+                              .updateQuantity(item.id, -1);
                         },
                         onSelect: () {
                           ref
-                              .read(mockCartProvider.notifier)
+                              .read(cartControllerProvider.notifier)
                               .toggleSelection(item.id);
                         },
                         onDelete: () {
                           ref
-                              .read(mockCartProvider.notifier)
-                              .removeItem(item.id);
+                              .read(cartControllerProvider.notifier)
+                              .removeFromCart(item.id);
                         },
                       );
                     },

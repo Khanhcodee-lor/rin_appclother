@@ -13,6 +13,9 @@ class UserModel with _$UserModel {
     // động gán giá trị là 'customer'.
     @Default('customer') String role, //admin or customer
     String? avatar,
+
+    @Default('') String phone,
+    @Default('') String avatarUrl,
   }) = _UserModel;
 
   factory UserModel.fromJson(Map<String, dynamic> json) =>

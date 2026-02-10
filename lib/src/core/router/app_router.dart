@@ -1,16 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
+// --- IMPORT CÁC MÀN HÌNH ---
 import 'package:rin/src/features/admin/dashboard/admin_dashboard_screen.dart';
+import 'package:rin/src/features/auth/presentation/auth_gate.dart';
 import 'package:rin/src/features/auth/presentation/login_screen.dart';
+import 'package:rin/src/features/auth/presentation/register_screen.dart';
+import 'package:rin/src/features/auth/presentation/sign_in_screen.dart'; // [MỚI] Import màn hình đăng nhập
 import 'package:rin/src/features/cart/presentation/cart_screen.dart';
+import 'package:rin/src/features/collection/presentation/collection_screen.dart';
+import 'package:rin/src/features/favorite/presentation/favorite_screen.dart';
 import 'package:rin/src/features/home/presentation/home_screen.dart';
 import 'package:rin/src/features/home/presentation/placeholder_screens.dart';
 import 'package:rin/src/features/home/presentation/scaffold_with_navbar.dart';
 import 'package:rin/src/features/products/domain/product_model.dart';
 import 'package:rin/src/features/products/presentation/product_detail_screen.dart';
+import 'package:rin/src/features/profile/presentation/profile_screen.dart';
 
-// Import các màn hình thật của bạn sau này vào đây
-// Hiện tại dùng Placeholder để test luồng chạy
+// Keys quản lý Navigator
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 final _shellNavigatorHomeKey = GlobalKey<NavigatorState>(
   debugLabel: 'shellHome',
@@ -26,34 +33,51 @@ final _shellNavigatorProfileKey = GlobalKey<NavigatorState>(
 class AppRouter {
   static final router = GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: '/login', // Mặc định vào Login
+    initialLocation: '/',
 
     routes: [
-      // 1. Màn hình Login (Full màn hình)
+      // 1. CỔNG CHÀO (Kiểm tra đăng nhập)
+      // Nếu chưa đăng nhập -> AuthGate trả về LoginScreen (Màn hình Video)
+      GoRoute(path: '/', builder: (context, state) => const AuthGate()),
+
+      // 2. NHÓM AUTH
+      // Màn hình Landing (Video nền)
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
 
-      // 2. Nhánh Admin (Full màn hình)
+      // [MỚI] Form Đăng nhập (Từ Landing bấm Login -> vào đây)
+      GoRoute(
+        path: '/login_form',
+        builder: (context, state) => const SignInScreen(),
+      ),
+
+      // Màn hình Đăng ký
+      GoRoute(
+        path: '/register',
+        builder: (context, state) => const RegisterScreen(),
+      ),
+
+      // 3. ADMIN
       GoRoute(
         path: '/admin',
         builder: (context, state) => const AdminDashboardScreen(),
       ),
 
-      // Thanh toán
+      // 4. CÁC MÀN HÌNH PHỤ (Full màn hình, che lấp Navbar)
       GoRoute(
         path: '/payment',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) {
           final double amount = (state.extra as double?) ?? 0.0;
-
           return PaymentScreen(totalPrice: amount);
         },
       ),
       GoRoute(
-        path: '/cart_push', // Đặt tên khác với '/cart' của Tab
+        path: '/cart_push',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const CartScreen(),
       ),
-      // 3. Nhánh Client (CÓ THANH ĐIỀU HƯỚNG)
+
+      // 5. APP CHÍNH (Có thanh Navbar bên dưới)
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return ScaffoldWithNavbar(navigationShell: navigationShell);
@@ -67,21 +91,16 @@ class AppRouter {
                 path: '/home',
                 builder: (context, state) => const HomeScreen(),
                 routes: [
-                  // Các màn hình con của Home (VD: Chi tiết sản phẩm)
-                  // Nó sẽ che lấp cả thanh Navbar (nếu muốn) hoặc nằm trong Navbar tùy cấu hình
                   GoRoute(
                     path: 'detail/:id',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) {
-                      // Lấy dữ liệu Product Model được truyền qua
                       final product = state.extra as ProductModel?;
                       final id = state.pathParameters['id'];
                       if (product == null) {
                         return Scaffold(
                           appBar: AppBar(),
-                          body: Center(
-                            child: Text("Không tìm thấy dữ liệu cho SP: $id"),
-                          ),
+                          body: Center(child: Text("Không tìm thấy SP: $id")),
                         );
                       }
                       return ProductDetailScreen(product: product);
@@ -92,7 +111,7 @@ class AppRouter {
             ],
           ),
 
-          // Nhánh 2: Giỏ hàng
+          // Nhánh 2: Bộ sưu tập
           StatefulShellBranch(
             navigatorKey: _shellNavigatorCartKey,
             routes: [
@@ -126,8 +145,6 @@ class AppRouter {
           ),
         ],
       ),
-
-      // 4. Màn hình Checkout (FULL màn, không navbar)
     ],
   );
 }
