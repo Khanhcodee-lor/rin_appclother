@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rin/src/core/constants/app_colors.dart';
+import 'package:rin/src/core/utils/app_dialog.dart';
 import 'package:rin/src/features/cart/presentation/cart_controller.dart';
 import 'package:rin/src/features/products/domain/product_model.dart';
 import 'package:rin/src/features/products/presentation/widget/product_description.dart';
@@ -22,7 +23,7 @@ class ProductDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
-  // Biến để hứng dữ liệu từ widget con truyền lên
+  // Nhận dữ liệu từ widget con
   int _selectedSizeIndex = -1;
   int _selectedColorIndex = -1;
 
@@ -35,7 +36,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       backgroundColor: Colors.white,
       body: Stack(
         children: [
-          // 1. ẢNH TO + LIST ẢNH
+          /// 1. IMAGE GALLERY
           Positioned(
             top: 0,
             left: 0,
@@ -43,11 +44,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             height: 0.5.sh,
             child: ProductImageGallery(
               initialImage: product.imageUrl,
-              allImages: [product.imageUrl, ...product.images].toSet().toList(),
+              allImages: {product.imageUrl, ...product.images}.toList(),
             ),
           ),
 
-          // 2. HEADER
+          /// 2. HEADER
           Positioned(
             top: 50.h,
             left: 20.w,
@@ -55,29 +56,24 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildCircleButton(
-                  icon: Icons.arrow_back,
-                  onTap: () => context.pop(),
-                ),
+                _buildCircleButton(icon: Icons.arrow_back, onTap: context.pop),
                 _buildCircleButton(
                   icon: FontAwesomeIcons.bagShopping,
-                  onTap: () {
-                    context.push("/cart_push");
-                  },
+                  onTap: () => context.push('/cart_push'),
                 ),
               ],
             ),
           ),
 
-          // 3. KHUNG THÔNG TIN CHÍNH
+          /// 3. MAIN CONTENT
           Positioned.fill(
             top: 0.45.sh,
             child: Container(
-              padding: EdgeInsets.fromLTRB(24.w, 0, 24.w, 0),
+              padding: EdgeInsets.symmetric(horizontal: 24.w),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(36.r)),
-                boxShadow: [
+                boxShadow: const [
                   BoxShadow(
                     color: Colors.black12,
                     blurRadius: 20,
@@ -88,20 +84,20 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               child: Column(
                 children: [
                   SizedBox(height: 16.h),
-                  // Handle bar
-                  Center(
-                    child: Container(
-                      width: 40.w,
-                      height: 4.h,
-                      decoration: BoxDecoration(
-                        color: Colors.grey[300],
-                        borderRadius: BorderRadius.circular(2),
-                      ),
+
+                  /// Handle bar
+                  Container(
+                    width: 40.w,
+                    height: 4.h,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(2),
                     ),
                   ),
+
                   SizedBox(height: 24.h),
 
-                  // NỘI DUNG CUỘN
+                  /// Scroll content
                   Expanded(
                     child: SingleChildScrollView(
                       physics: const BouncingScrollPhysics(),
@@ -109,12 +105,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Widget Thông tin (Tên, Giá, Mô tả)
                           ProductInfoSection(product: product),
-
                           SizedBox(height: 8.h),
 
-                          // Widget Chọn Size & Màu
                           ProductSelector(
                             product: product,
                             onChanged: (sizeIndex, colorIndex) {
@@ -132,11 +125,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     ),
                   ),
 
-                  // THANH NÚT BẤM CỐ ĐỊNH
+                  /// Bottom buttons
                   Padding(
                     padding: EdgeInsets.only(
-                      top: 10.h,
                       bottom: bottomPadding + 10.h,
+                      top: 10.h,
                     ),
                     child: SizedBox(
                       height: 56.h,
@@ -144,7 +137,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         children: [
                           _buildChatButton(context),
                           SizedBox(width: 12.w),
-                          Expanded(child: _buildAddToCartButton(context)),
+                          Expanded(child: _buildAddToCartButton()),
                         ],
                       ),
                     ),
@@ -158,15 +151,61 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     );
   }
 
-  // --- CÁC NÚT BẤM (Đã tách hàm cho gọn) ---
+  // ================== ADD TO CART ==================
+
+  void _addToCart() {
+    final product = widget.product;
+
+    // Check size
+    if (product.sizeList.isNotEmpty && _selectedSizeIndex == -1) {
+      AppDialog.showError(
+        context,
+        "Chưa chọn Size",
+        "Vui lòng chọn kích thước phù hợp trước khi thêm vào giỏ.",
+      );
+      return;
+    }
+
+    // Check color
+    if (product.colors.isNotEmpty && _selectedColorIndex == -1) {
+      AppDialog.showError(
+        context,
+        "Chưa chọn Màu",
+        "Vui lòng chọn màu sắc bạn thích trước khi thêm vào giỏ.",
+      );
+      return;
+    }
+
+    final String? sizeToAdd = product.sizeList.isNotEmpty
+        ? product.sizeList[_selectedSizeIndex].size
+        : null;
+
+    final String? colorToAdd = product.colors.isNotEmpty
+        ? product.colors[_selectedColorIndex]
+        : null;
+
+    ref
+        .read(cartControllerProvider.notifier)
+        .addToCart(
+          product: product,
+          size: sizeToAdd,
+          color: colorToAdd,
+          quantity: 1,
+        );
+
+    AppDialog.showSuccess(
+      context,
+      "Đã thêm vào giỏ!",
+      "Sản phẩm đã nằm trong giỏ hàng. Bạn có muốn xem giỏ hàng ngay không?",
+      onPressed: () => context.push('/cart_push'),
+    );
+  }
+
+  // ================== UI COMPONENTS ==================
 
   Widget _buildChatButton(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Tính năng Chat đang phát triển")),
-        );
-      },
+      onTap: () {},
       child: Container(
         width: 56.h,
         height: 56.h,
@@ -183,9 +222,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     );
   }
 
-  Widget _buildAddToCartButton(BuildContext context) {
+  Widget _buildAddToCartButton() {
     return ElevatedButton(
-      onPressed: () => _handleAddToCart(context),
+      onPressed: _addToCart,
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.accentColor,
         minimumSize: Size(double.infinity, 56.h),
@@ -211,49 +250,6 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     );
   }
 
-  // widget. là cầu nối để state truy cập dữ liệu vào widget
-  //Khi ở trong State và muốn truy cập dữ liệu được truyền vào
-  //StatefulWidget → phải dùng widget.
-  void _handleAddToCart(BuildContext context) {
-    if (widget.product.sizeList.isNotEmpty && _selectedSizeIndex == -1) {
-      _showError("Vui lòng chọn Size/Màu sắc!");
-      return;
-    }
-    if (widget.product.colors.isNotEmpty && _selectedColorIndex == -1) {
-      _showError("Vui lòng chọn Màu sắc!");
-      return;
-    }
-    final selectedSize = widget.product.sizeList.isNotEmpty
-        ? widget.product.sizeList[_selectedSizeIndex].size
-        : null;
-
-    final selectedColor = widget.product.colors.isNotEmpty
-        ? widget.product.colors[_selectedColorIndex]
-        : null;
-
-    ref
-        .read(cartControllerProvider.notifier)
-        .addToCart(
-          product: widget.product,
-          size: selectedSize,
-          color: selectedColor,
-          quantity: 1,
-        );
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text("Đã thêm vào giỏ hàng thành công!"),
-        backgroundColor: Colors.green,
-      ),
-    );
-  }
-
-  void _showError(String msg) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(msg), backgroundColor: Colors.red));
-  }
-
   Widget _buildCircleButton({
     required IconData icon,
     required VoidCallback onTap,
@@ -273,7 +269,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             ),
           ],
         ),
-        child: Icon(icon, color: AppColors.accentColor, size: 22.sp),
+        child: Icon(icon, size: 22.sp, color: AppColors.accentColor),
       ),
     );
   }

@@ -1,19 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:rin/src/core/constants/app_build_texts.dart';
 import 'package:rin/src/core/constants/app_colors.dart';
+import 'package:rin/src/features/favorite/presentation/favorite_controller.dart';
 import 'package:rin/src/features/products/domain/product_model.dart';
 import 'package:rin/src/shared/favorite_button.dart';
 
-class ProductCard extends StatelessWidget {
+class ProductCard extends ConsumerWidget {
   final ProductModel product;
   final VoidCallback? onTap;
 
   const ProductCard({super.key, required this.product, this.onTap});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isFavorite = ref
+        .watch(favoriteControllerProvider)
+        .any((p) => p.id == product.id);
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -54,7 +59,14 @@ class ProductCard extends StatelessWidget {
                   Positioned(
                     top: 20.h,
                     right: 20.w,
-                    child: FavoriteButton(isFavorite: false),
+                    child: FavoriteButton(
+                      isFavorite: isFavorite,
+                      onTap: () {
+                        ref
+                            .read(favoriteControllerProvider.notifier)
+                            .toggleFavorite(product);
+                      },
+                    ),
                   ),
                 ],
               ),

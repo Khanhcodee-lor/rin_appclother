@@ -28,6 +28,8 @@ mixin _$UserModel {
   // động gán giá trị là 'customer'.
   String get role => throw _privateConstructorUsedError; //admin or customer
   String? get avatar => throw _privateConstructorUsedError;
+  String get phone => throw _privateConstructorUsedError;
+  String get avatarUrl => throw _privateConstructorUsedError;
 
   /// Serializes this UserModel to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -50,6 +52,8 @@ abstract class $UserModelCopyWith<$Res> {
     String email,
     String role,
     String? avatar,
+    String phone,
+    String avatarUrl,
   });
 }
 
@@ -73,6 +77,8 @@ class _$UserModelCopyWithImpl<$Res, $Val extends UserModel>
     Object? email = null,
     Object? role = null,
     Object? avatar = freezed,
+    Object? phone = null,
+    Object? avatarUrl = null,
   }) {
     return _then(
       _value.copyWith(
@@ -96,6 +102,14 @@ class _$UserModelCopyWithImpl<$Res, $Val extends UserModel>
                 ? _value.avatar
                 : avatar // ignore: cast_nullable_to_non_nullable
                       as String?,
+            phone: null == phone
+                ? _value.phone
+                : phone // ignore: cast_nullable_to_non_nullable
+                      as String,
+            avatarUrl: null == avatarUrl
+                ? _value.avatarUrl
+                : avatarUrl // ignore: cast_nullable_to_non_nullable
+                      as String,
           )
           as $Val,
     );
@@ -117,6 +131,8 @@ abstract class _$$UserModelImplCopyWith<$Res>
     String email,
     String role,
     String? avatar,
+    String phone,
+    String avatarUrl,
   });
 }
 
@@ -139,6 +155,8 @@ class __$$UserModelImplCopyWithImpl<$Res>
     Object? email = null,
     Object? role = null,
     Object? avatar = freezed,
+    Object? phone = null,
+    Object? avatarUrl = null,
   }) {
     return _then(
       _$UserModelImpl(
@@ -162,6 +180,14 @@ class __$$UserModelImplCopyWithImpl<$Res>
             ? _value.avatar
             : avatar // ignore: cast_nullable_to_non_nullable
                   as String?,
+        phone: null == phone
+            ? _value.phone
+            : phone // ignore: cast_nullable_to_non_nullable
+                  as String,
+        avatarUrl: null == avatarUrl
+            ? _value.avatarUrl
+            : avatarUrl // ignore: cast_nullable_to_non_nullable
+                  as String,
       ),
     );
   }
@@ -176,6 +202,8 @@ class _$UserModelImpl implements _UserModel {
     required this.email,
     this.role = 'customer',
     this.avatar,
+    this.phone = '',
+    this.avatarUrl = '',
   });
 
   factory _$UserModelImpl.fromJson(Map<String, dynamic> json) =>
@@ -195,10 +223,16 @@ class _$UserModelImpl implements _UserModel {
   //admin or customer
   @override
   final String? avatar;
+  @override
+  @JsonKey()
+  final String phone;
+  @override
+  @JsonKey()
+  final String avatarUrl;
 
   @override
   String toString() {
-    return 'UserModel(id: $id, name: $name, email: $email, role: $role, avatar: $avatar)';
+    return 'UserModel(id: $id, name: $name, email: $email, role: $role, avatar: $avatar, phone: $phone, avatarUrl: $avatarUrl)';
   }
 
   @override
@@ -210,12 +244,16 @@ class _$UserModelImpl implements _UserModel {
             (identical(other.name, name) || other.name == name) &&
             (identical(other.email, email) || other.email == email) &&
             (identical(other.role, role) || other.role == role) &&
-            (identical(other.avatar, avatar) || other.avatar == avatar));
+            (identical(other.avatar, avatar) || other.avatar == avatar) &&
+            (identical(other.phone, phone) || other.phone == phone) &&
+            (identical(other.avatarUrl, avatarUrl) ||
+                other.avatarUrl == avatarUrl));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, id, name, email, role, avatar);
+  int get hashCode =>
+      Object.hash(runtimeType, id, name, email, role, avatar, phone, avatarUrl);
 
   /// Create a copy of UserModel
   /// with the given fields replaced by the non-null parameter values.
@@ -238,6 +276,8 @@ abstract class _UserModel implements UserModel {
     required final String email,
     final String role,
     final String? avatar,
+    final String phone,
+    final String avatarUrl,
   }) = _$UserModelImpl;
 
   factory _UserModel.fromJson(Map<String, dynamic> json) =
@@ -254,6 +294,10 @@ abstract class _UserModel implements UserModel {
   String get role; //admin or customer
   @override
   String? get avatar;
+  @override
+  String get phone;
+  @override
+  String get avatarUrl;
 
   /// Create a copy of UserModel
   /// with the given fields replaced by the non-null parameter values.
